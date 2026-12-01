@@ -20,6 +20,7 @@ export type Database = {
           created_at: string
           sala_id: string
         }
+        ComputedFields: never
         Insert: {
           aluno_id: string
           created_at?: string
@@ -52,6 +53,7 @@ export type Database = {
           publicada: boolean
           titulo: string
         }
+        ComputedFields: never
         Insert: {
           anexo_url?: string | null
           created_at?: string
@@ -81,6 +83,7 @@ export type Database = {
           atividade_id: string
           sala_id: string
         }
+        ComputedFields: never
         Insert: {
           atividade_id: string
           sala_id: string
@@ -116,13 +119,14 @@ export type Database = {
           created_at: string
           devolvida_em: string | null
           id: string
-          marcacoes: Json
+          marcacoes: NonNullable<Json>
           nota: number | null
           status: Database["public"]["Enums"]["entrega_status"]
           submitted_at: string | null
           texto: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           aluno_id: string
           arquivo_url?: string | null
@@ -132,7 +136,7 @@ export type Database = {
           created_at?: string
           devolvida_em?: string | null
           id?: string
-          marcacoes?: Json
+          marcacoes?: NonNullable<Json>
           nota?: number | null
           status?: Database["public"]["Enums"]["entrega_status"]
           submitted_at?: string | null
@@ -148,7 +152,7 @@ export type Database = {
           created_at?: string
           devolvida_em?: string | null
           id?: string
-          marcacoes?: Json
+          marcacoes?: NonNullable<Json>
           nota?: number | null
           status?: Database["public"]["Enums"]["entrega_status"]
           submitted_at?: string | null
@@ -173,6 +177,7 @@ export type Database = {
           nome_completo: string
           numero_chamada: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -196,6 +201,7 @@ export type Database = {
           id: string
           nome: string
         }
+        ComputedFields: never
         Insert: {
           codigo: string
           created_at?: string
@@ -216,6 +222,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -241,7 +248,7 @@ export type Database = {
         Returns: boolean
       }
       ranking_geral: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           aluno_id: string
           media: number
@@ -251,7 +258,7 @@ export type Database = {
         }[]
       }
       ranking_minha_sala: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           aluno_id: string
           media: number
