@@ -105,7 +105,9 @@ function Page() {
       arquivo_url: arquivoUrl,
       status,
       submitted_at: status === "entregue" ? new Date().toISOString() : entrega?.submitted_at ?? null,
-      ...(status === "entregue" && entrega?.devolvida_em ? { devolvida_em: null } : {}),
+      ...(status === "entregue" && entrega?.devolvida_em
+        ? { devolvida_em: null, texto_devolvido: null, marcacoes: [] }
+        : {}),
     };
     const { data, error } = entrega
       ? await supabase.from("entregas").update(payload).eq("id", entrega.id).select().maybeSingle()
@@ -208,15 +210,48 @@ function Page() {
       ) : (
         <div className="space-y-6">
           {devolvida && (
-            <div className="rounded-xl border border-warning/50 bg-warning-soft p-4 text-sm text-warning-foreground">
-              <p className="font-medium">A professora devolveu sua redação para edição.</p>
-              <p className="mt-1">Revise o texto e entregue novamente.</p>
-              {entrega?.comentario && <p className="mt-2 whitespace-pre-wrap">Comentário anterior: {entrega.comentario}</p>}
+            <div className="space-y-4">
+              <div className="rounded-xl border border-warning/50 bg-warning-soft p-5 text-sm text-warning-foreground">
+                <p className="font-medium">
+                  A professora devolveu sua redação com correções para revisão.
+                </p>
+                <p className="mt-1">
+                  Veja os apontamentos abaixo, faça as alterações necessárias no seu texto e envie novamente.
+                </p>
+                {entrega?.nota != null && (
+                  <p className="mt-3 font-medium">
+                    Nota atual: {Number(entrega.nota).toLocaleString("pt-BR")}
+                  </p>
+                )}
+                {entrega?.comentario && (
+                  <div className="mt-3 border-t border-warning/30 pt-3">
+                    <p className="text-xs font-medium uppercase tracking-wide opacity-80">
+                      Comentário da professora
+                    </p>
+                    <p className="mt-1 whitespace-pre-wrap">{entrega.comentario}</p>
+                  </div>
+                )}
+              </div>
+              {marcacoes.length > 0 && (entrega?.texto_devolvido || entrega?.texto) && (
+                <div className="space-y-3">
+                  <p className="text-sm font-medium text-foreground">
+                    Sua redação com as marcações da professora
+                  </p>
+                  <TextoMarcavel
+                    texto={entrega.texto_devolvido ?? entrega.texto}
+                    marcacoes={marcacoes}
+                    editavel={false}
+                  />
+                  <LegendaCores />
+                </div>
+              )}
             </div>
           )}
           {/* 3. Campo de escrita */}
           <div>
-            <Label htmlFor="redacao" className="text-sm font-medium">Sua redação</Label>
+            <Label htmlFor="redacao" className="text-sm font-medium">
+              {devolvida ? "Edite sua redação para reenviar" : "Sua redação"}
+            </Label>
             <Textarea
               id="redacao"
               rows={14}
@@ -284,7 +319,8 @@ function Page() {
                 <Save className="mr-2 h-4 w-4" strokeWidth={1.75} /> Salvar rascunho
               </Button>
               <Button onClick={entregar} disabled={salvando}>
-                <Send className="mr-2 h-4 w-4" strokeWidth={1.75} /> Entregar atividade
+                <Send className="mr-2 h-4 w-4" strokeWidth={1.75} />{" "}
+                {devolvida ? "Enviar redação revisada" : "Entregar atividade"}
               </Button>
             </div>
           ) : (

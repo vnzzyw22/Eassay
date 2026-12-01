@@ -34,7 +34,7 @@ function Page() {
   const load = async () => {
     const { data } = await supabase
       .from("entregas")
-      .select("id, status, submitted_at, nota, aluno_id, atividades(titulo)")
+      .select("id, status, devolvida_em, submitted_at, nota, aluno_id, atividades(titulo)")
       .order("submitted_at", { ascending: false, nullsFirst: false });
     const ids = (data ?? []).map((e) => e.aluno_id);
     const [profiles, salasPorAluno] = await Promise.all([
@@ -106,7 +106,12 @@ function Page() {
                           {e.profiles?.nome_completo}
                         </p>
                         <p className="break-words text-sm text-muted-foreground">
-                          {(e.atividades as any)?.titulo} · {corrigida ? "corrigida" : "pendente"}
+                          {(e.atividades as any)?.titulo} ·{" "}
+                          {corrigida
+                            ? "corrigida"
+                            : e.status === "rascunho" && e.devolvida_em
+                              ? "devolvida para revisão"
+                              : "pendente"}
                           {e.nota != null && ` · nota ${e.nota}`}
                         </p>
                       </div>

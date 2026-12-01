@@ -29,7 +29,7 @@ function Page() {
     (async () => {
       const { data } = await supabase
         .from("entregas")
-        .select("id, status, nota, comentario, submitted_at, created_at, atividade_id, atividades(titulo)")
+        .select("id, status, devolvida_em, nota, comentario, submitted_at, created_at, atividade_id, atividades(titulo)")
         .order("submitted_at", { ascending: false, nullsFirst: false });
       setRows(data ?? []);
     })();
@@ -56,10 +56,16 @@ function Page() {
             >
               <div className="flex items-start justify-between gap-3">
                 <h3 className="font-display text-lg">{(r.atividades as any)?.titulo}</h3>
-                <StatusBadge status={mapa[r.status] ?? "aberta"} />
+                <StatusBadge
+                  status={r.status === "rascunho" && r.devolvida_em ? "devolvida" : (mapa[r.status] ?? "aberta")}
+                />
               </div>
               <p className="mt-2 text-sm text-muted-foreground">
-                {r.submitted_at ? `Enviada em ${formatarData(r.submitted_at)}` : "Rascunho não enviado"}
+                {r.status === "rascunho" && r.devolvida_em
+                  ? `Devolvida para revisão em ${formatarData(r.devolvida_em)}`
+                  : r.submitted_at
+                    ? `Enviada em ${formatarData(r.submitted_at)}`
+                    : "Rascunho não enviado"}
               </p>
               {r.status === "corrigida" && (
                 <p className="mt-3 rounded-lg border border-success/30 bg-success-soft px-4 py-3 text-sm text-success-foreground">

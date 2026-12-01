@@ -124,6 +124,7 @@ export type Database = {
           status: Database["public"]["Enums"]["entrega_status"]
           submitted_at: string | null
           texto: string | null
+          texto_devolvido: string | null
           updated_at: string
         }
         ComputedFields: never
@@ -141,6 +142,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["entrega_status"]
           submitted_at?: string | null
           texto?: string | null
+          texto_devolvido?: string | null
           updated_at?: string
         }
         Update: {
@@ -157,6 +159,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["entrega_status"]
           submitted_at?: string | null
           texto?: string | null
+          texto_devolvido?: string | null
           updated_at?: string
         }
         Relationships: [

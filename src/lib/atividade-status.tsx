@@ -1,9 +1,13 @@
 import { useEffect, useState } from "react";
 
-export type AtividadeStatus = "corrigida" | "entregue" | "encerrada" | "urgente" | "aberta";
+export type AtividadeStatus = "corrigida" | "devolvida" | "entregue" | "encerrada" | "urgente" | "aberta";
 
-export function resolveStatus(prazo: string, entrega?: { status?: string | null } | null): AtividadeStatus {
+export function resolveStatus(
+  prazo: string,
+  entrega?: { status?: string | null; devolvida_em?: string | null } | null,
+): AtividadeStatus {
   if (entrega?.status === "corrigida") return "corrigida";
+  if (entrega?.status === "rascunho" && entrega?.devolvida_em) return "devolvida";
   const restante = new Date(prazo).getTime() - Date.now();
   if (restante <= 0) return entrega?.status === "entregue" ? "entregue" : "encerrada";
   if (entrega?.status === "entregue") return "entregue";
@@ -13,6 +17,7 @@ export function resolveStatus(prazo: string, entrega?: { status?: string | null 
 
 export const statusLabel: Record<AtividadeStatus, string> = {
   corrigida: "Corrigida",
+  devolvida: "Para revisão",
   entregue: "Entregue",
   encerrada: "Fora do prazo",
   urgente: "Pendente",
@@ -21,6 +26,7 @@ export const statusLabel: Record<AtividadeStatus, string> = {
 
 export const statusClass: Record<AtividadeStatus, string> = {
   corrigida: "bg-success-soft text-success-foreground border-success/40",
+  devolvida: "bg-warning-soft text-warning-foreground border-warning/50",
   entregue: "bg-primary-soft text-brand-deep border-primary/40",
   encerrada: "bg-danger-soft text-danger-foreground border-danger/40",
   urgente: "bg-warning-soft text-warning-foreground border-warning/50",

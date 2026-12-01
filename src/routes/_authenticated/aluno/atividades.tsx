@@ -24,7 +24,7 @@ function Page() {
     (async () => {
       const { data } = await supabase
         .from("atividades")
-        .select("id, titulo, prazo, entregas(id, status, nota), atividades_salas(salas(nome))")
+        .select("id, titulo, prazo, entregas(id, status, nota, devolvida_em), atividades_salas(salas(nome))")
         .eq("publicada", true)
         .order("prazo", { ascending: true });
       setAtivs(data ?? []);

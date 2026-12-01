@@ -72,35 +72,58 @@ function Page() {
   };
 
   const salvar = async () => {
-    const { error } = await supabase
+    const notaNum = nota.trim() === "" ? null : Number(nota);
+    if (notaNum !== null && Number.isNaN(notaNum)) {
+      return void toast.error("Informe uma nota válida.");
+    }
+    const { data, error } = await supabase
       .from("entregas")
       .update({
-        nota: nota === "" ? null : Number(nota),
+        nota: notaNum,
         comentario,
-        marcacoes,
+        marcacoes: marcacoes as any,
         status: "corrigida",
         corrected_at: new Date().toISOString(),
-      } as any)
-      .eq("id", id);
+        devolvida_em: null,
+        texto_devolvido: null,
+      })
+      .eq("id", id)
+      .select("status, corrected_at, devolvida_em, texto_devolvido, nota, comentario, marcacoes")
+      .maybeSingle();
     if (error) toast.error(error.message);
-    else toast.success("Correção salva.");
+    else {
+      if (data) setEntrega((e: any) => ({ ...e, ...data }));
+      toast.success("Correção salva.");
+    }
   };
 
   const devolver = async () => {
     if (devolvendo) return;
     setDevolvendo(true);
+    const notaNum = nota.trim() === "" ? null : Number(nota);
+    if (notaNum !== null && Number.isNaN(notaNum)) {
+      setDevolvendo(false);
+      return void toast.error("Informe uma nota válida.");
+    }
     const { data, error } = await supabase
       .from("entregas")
-      .update({ status: "rascunho", devolvida_em: new Date().toISOString() })
+      .update({
+        nota: notaNum,
+        comentario,
+        marcacoes: marcacoes as any,
+        texto_devolvido: entrega.texto ?? null,
+        status: "rascunho",
+        devolvida_em: new Date().toISOString(),
+      })
       .eq("id", id)
       .eq("status", entrega.status) // evita sobrescrever mudança concorrente
-      .select("status, devolvida_em")
+      .select("status, devolvida_em, nota, comentario, marcacoes, texto_devolvido")
       .maybeSingle();
     setDevolvendo(false);
     if (error) return void toast.error(`Não foi possível devolver: ${error.message}`);
     if (!data) return void toast.error("A redação foi alterada por outra ação. Recarregue a página.");
     setEntrega((e: any) => ({ ...e, ...data }));
-    toast.success("Redação devolvida. O aluno já pode editar e entregar novamente.");
+    toast.success("Redação devolvida com as suas correções. O aluno já pode revisar e enviar novamente.");
   };
 
   if (!entrega) return <p>Carregando...</p>;
@@ -176,20 +199,21 @@ function Page() {
                 <AlertDialogTrigger asChild>
                   <Button variant="outline" disabled={devolvendo}>
                     <Undo2 className="mr-2 h-4 w-4" strokeWidth={1.75} />
-                    {devolvendo ? "Devolvendo..." : "Devolver para edição"}
+                    {devolvendo ? "Devolvendo..." : "Devolver com correção"}
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
-                    <AlertDialogTitle>Devolver redação para edição?</AlertDialogTitle>
+                    <AlertDialogTitle>Devolver redação com correção?</AlertDialogTitle>
                     <AlertDialogDescription>
-                      A redação será disponibilizada novamente para o aluno editar e entregar, mesmo após o prazo.
-                      O texto, a nota e o comentário atuais serão mantidos.
+                      Suas marcações no texto, o comentário e a nota atuais serão salvos e enviados junto com o texto
+                      original do aluno, para que ele veja as correções, altere a redação e envie novamente (mesmo após
+                      o prazo).
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
                     <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                    <AlertDialogAction onClick={devolver}>Devolver</AlertDialogAction>
+                    <AlertDialogAction onClick={devolver}>Devolver com correção</AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
