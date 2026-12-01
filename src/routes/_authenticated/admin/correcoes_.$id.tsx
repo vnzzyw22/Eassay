@@ -194,30 +194,28 @@ function Page() {
           <div><Label>Comentário</Label><Textarea rows={5} value={comentario} onChange={(e) => setComentario(e.target.value)} /></div>
           <div className="grid grid-cols-1 gap-3 sm:flex sm:flex-wrap">
             <Button onClick={salvar}>Salvar correção</Button>
-            {entrega.status !== "rascunho" && (
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button variant="outline" disabled={devolvendo}>
-                    <Undo2 className="mr-2 h-4 w-4" strokeWidth={1.75} />
-                    {devolvendo ? "Devolvendo..." : "Devolver com correção"}
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>Devolver redação com correção?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      Suas marcações no texto, o comentário e a nota atuais serão salvos e enviados junto com o texto
-                      original do aluno, para que ele veja as correções, altere a redação e envie novamente (mesmo após
-                      o prazo).
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                    <AlertDialogAction onClick={devolver}>Devolver com correção</AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            )}
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="outline" disabled={devolvendo}>
+                  <Undo2 className="mr-2 h-4 w-4" strokeWidth={1.75} />
+                  {devolvendo ? "Devolvendo..." : "Devolver com correção"}
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Devolver redação com correção?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Suas marcações no texto, o comentário e a nota atuais serão salvos e enviados junto com o texto
+                    original do aluno, para que ele veja as correções, altere a redação e envie novamente (mesmo após
+                    o prazo).
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                  <AlertDialogAction onClick={devolver}>Devolver com correção</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </div>
           {entrega.status === "rascunho" && entrega.devolvida_em && (
             <p className="text-sm text-muted-foreground">

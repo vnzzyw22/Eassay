@@ -24,7 +24,7 @@ function Page() {
         supabase.from("alunos_salas").select("salas(nome)").eq("aluno_id", id),
         supabase
           .from("entregas")
-          .select("id, status, nota, submitted_at, corrected_at, atividades(titulo)")
+          .select("id, status, devolvida_em, nota, submitted_at, corrected_at, atividades(titulo)")
           .eq("aluno_id", id)
           .order("submitted_at", { ascending: false, nullsFirst: false }),
       ]);
@@ -67,9 +67,11 @@ function Page() {
                     <p className="text-sm text-muted-foreground">
                       {e.status === "corrigida"
                         ? `Corrigida · nota ${e.nota ?? "—"}`
-                        : e.submitted_at
-                          ? `Entregue em ${new Date(e.submitted_at).toLocaleDateString("pt-BR")} · aguardando correção`
-                          : "Rascunho"}
+                        : e.status === "rascunho" && e.devolvida_em
+                          ? `Devolvida para revisão em ${new Date(e.devolvida_em).toLocaleDateString("pt-BR")}`
+                          : e.submitted_at
+                            ? `Entregue em ${new Date(e.submitted_at).toLocaleDateString("pt-BR")} · aguardando correção`
+                            : "Rascunho"}
                     </p>
                   </div>
                   <Link to="/admin/correcoes/$id" params={{ id: e.id }}>
